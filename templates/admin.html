@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Control | ScrapTrade</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+:root {
+    --primary-green: #2d6a4f;
+    --secondary-green: #52b788;
+    --bg-gray: #f0f2f5;
+    --white: #ffffff;
+    --text-dark: #1b4332;
+    --danger: #e74c3c;
+}
+
+/* GLOBAL */
+* { margin:0; padding:0; box-sizing:border-box; font-family: 'Poppins', sans-serif; }
+body { display:flex; background:var(--bg-gray); }
+
+/* SIDEBAR */
+.sidebar {
+    width:260px;
+    background:var(--text-dark);
+    color:white;
+    padding:20px;
+    height:100vh;
+    position:fixed;
+}
+
+.sidebar-brand {
+    font-size:1.5rem;
+    color:var(--secondary-green);
+    margin-bottom:40px;
+}
+
+.nav-link {
+    display:flex;
+    padding:12px;
+    color:#b2d8d8;
+    text-decoration:none;
+    border-radius:8px;
+    margin-bottom:10px;
+}
+
+.nav-link:hover, .active {
+    background:var(--primary-green);
+    color:white;
+}
+
+/* MAIN */
+.main {
+    margin-left:260px;
+    width:100%;
+    padding:30px;
+}
+
+/* HEADER */
+.header {
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:25px;
+}
+
+/* STATS */
+.stats {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+    margin-bottom:25px;
+}
+
+.card {
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.05);
+}
+
+/* GRID */
+.grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:20px;
+}
+
+/* USER CARD */
+.user-card {
+    background:white;
+    padding:20px;
+    border-radius:15px;
+}
+
+.badge {
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:0.7rem;
+    color:white;
+}
+
+.active-badge { background:#2ecc71; }
+.blocked-badge { background:#e74c3c; }
+
+/* BUTTONS */
+.btn {
+    padding:8px 12px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.btn-green { background:var(--primary-green); color:white; }
+.btn-red { background:var(--danger); color:white; }
+
+/* MODAL */
+.modal {
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    background:rgba(0,0,0,0.5);
+}
+
+.modal-box {
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    width:300px;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <i class="fa-solid fa-shield-halved"></i> Admin
+    </div>
+
+    <a href="#" class="nav-link active" onclick="show('dashboard')">Dashboard</a>
+    <a href="#" class="nav-link" onclick="show('users')">Users</a>
+    <a href="#" class="nav-link" onclick="show('requests')">Scrap</a>
+    <a href="/logout" class="nav-link">Logout</a>
+</div>
+
+<div class="main">
+
+<div class="header">
+    <h2>Admin Panel</h2>
+    <div>Welcome, Admin</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section">
+    <div class="stats">
+        <div class="card">
+            <h3>{{ users|length }}</h3>
+            <p>Total Users</p>
+        </div>
+        <div class="card">
+            <h3>{{ requests|length }}</h3>
+            <p>Total Requests</p>
+        </div>
+        <div class="card">
+            <h3>{{ users|selectattr('is_blocked','equalto',1)|list|length }}</h3>
+            <p>Blocked Users</p>
+        </div>
+    </div>
+</div>
+
+<!-- USERS -->
+<div id="users" class="section" style="display:none;">
+    <h3 style="margin-bottom:15px;">User Management</h3>
+
+    <div class="grid">
+        {% for u in users %}
+        <div class="user-card">
+
+            <h4>{{ u.name }}</h4>
+            <p>{{ u.phone }}</p>
+
+            <span class="badge {{ 'blocked-badge' if u.is_blocked else 'active-badge' }}">
+                {{ "Blocked" if u.is_blocked else "Active" }}
+            </span>
+
+            <div style="margin-top:15px;">
+                {% if u.is_blocked %}
+                <button class="btn btn-green" onclick="action('/unblock_user/{{u.id}}')">Unblock</button>
+                {% else %}
+                <button class="btn btn-red" onclick="confirmAction('/block_user/{{u.id}}')">Block</button>
+                {% endif %}
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- REQUESTS -->
+<div id="requests" class="section" style="display:none;">
+    <h3 style="margin-bottom:15px;">Scrap Moderation</h3>
+
+    <div class="grid">
+        {% for r in requests %}
+        <div class="user-card">
+
+            <h4>{{ r.name }}</h4>
+            <p>{{ r.address }}</p>
+
+            <span class="badge" style="background:#888;">
+                {{ r.status }}
+            </span>
+
+            <button class="btn btn-red" style="margin-top:10px;"
+                onclick="confirmAction('/delete_request/{{r.id}}')">
+                Delete
+            </button>
+
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+</div>
+
+<!-- CONFIRM MODAL -->
+<div id="modal" class="modal">
+    <div class="modal-box">
+        <h3>Confirm</h3>
+        <p>Are you sure?</p>
+
+        <div style="margin-top:15px;">
+            <button onclick="goAction()" class="btn btn-green">Yes</button>
+            <button onclick="closeModal()" class="btn">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let actionUrl = "";
+
+function show(id){
+    document.querySelectorAll('.section').forEach(s => s.style.display='none');
+    document.getElementById(id).style.display='block';
+}
+
+function confirmAction(url){
+    actionUrl = url;
+    document.getElementById("modal").style.display = "flex";
+}
+
+function goAction(){
+    window.location.href = actionUrl;
+}
+
+function closeModal(){
+    document.getElementById("modal").style.display = "none";
+}
+
+function action(url){
+    window.location.href = url;
+}
+</script>
+
+</body>
+</html>

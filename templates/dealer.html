@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dealer Terminal | ScrapTrade</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-green: #2d6a4f;
+            --secondary-green: #52b788;
+            --bg-gray: #f0f2f5;
+            --white: #ffffff;
+            --text-dark: #1b4332;
+            --status-pending: #e67e22;
+            --status-accepted: #2ecc71;
+            --status-rejected: #e74c3c;
+            --status-collected: #95a5a6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg-gray); color: var(--text-dark); display: flex; min-height: 100vh; }
+
+        /* SIDEBAR PANEL */
+        .sidebar {
+            width: 260px;
+            background: var(--text-dark);
+            color: white;
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+        .sidebar-brand { font-size: 1.5rem; font-weight: 600; margin-bottom: 40px; color: var(--secondary-green); }
+        .sidebar-brand i { margin-right: 10px; }
+        .nav-link { 
+            display: flex; align-items: center; padding: 12px; color: #b2d8d8; 
+            text-decoration: none; border-radius: 8px; margin-bottom: 10px; transition: 0.3s;
+        }
+        .nav-link:hover, .nav-link.active { background: var(--primary-green); color: white; }
+        .nav-link i { margin-right: 12px; width: 20px; }
+
+        /* MAIN CONTENT */
+        .main-content { margin-left: 260px; flex: 1; padding: 30px; }
+
+        /* HEADER PANEL */
+        .header-panel {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--white); padding: 20px 30px; border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 30px;
+        }
+
+        /* STATS PANEL */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card {
+            background: var(--white); padding: 20px; border-radius: 15px;
+            display: flex; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary-green);
+        }
+        .stat-icon { width: 50px; height: 50px; border-radius: 12px; background: #e8f5e9; 
+                     display: flex; align-items: center; justify-content: center; 
+                     font-size: 1.5rem; color: var(--primary-green); margin-right: 15px; }
+
+        /* LISTINGS PANEL */
+        .panel-title { font-size: 1.2rem; font-weight: 600; margin-top: 40px; margin-bottom: 20px; display: flex; align-items: center; }
+        .panel-title i { margin-right: 10px; color: var(--primary-green); }
+        
+        .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .scrap-card {
+            background: var(--white); border-radius: 15px; overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.3s;
+            border: none;
+        }
+        .scrap-card:hover { transform: translateY(-5px); }
+        .scrap-img { height: 140px; background-size: cover; background-position: center; position: relative; }
+        .scrap-info { padding: 20px; }
+        
+        .pincode-badge {
+            position: absolute; top: 15px; left: 15px; padding: 5px 12px;
+            border-radius: 20px; font-size: 0.75rem; color: white; background: rgba(0,0,0,0.6);
+        }
+
+        .status-pill {
+            padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 700;
+            text-transform: uppercase; color: white;
+        }
+
+        .btn-action {
+            width: 100%; padding: 10px; background: var(--bg-gray); border: none;
+            border-radius: 8px; color: var(--text-dark); font-weight: 600;
+            cursor: pointer; margin-top: 15px; transition: 0.3s; display: block; text-align: center; text-decoration: none;
+        }
+        .btn-action:hover { background: var(--primary-green); color: white; }
+        .btn-success { background: var(--status-accepted); color: white; }
+
+        /* FILTER PANEL */
+        .filter-panel {
+            background: var(--white); padding: 25px; border-radius: 15px;
+            display: flex; gap: 15px; align-items: flex-end; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .filter-group { flex: 1; }
+        .filter-group label { display: block; margin-bottom: 5px; font-size: 0.8rem; font-weight: 600; }
+        .filter-group input { width: 100%; padding: 10px; border: 1px solid #eee; border-radius: 8px; outline: none; }
+
+        /* MODAL STYLING */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: none; justify-content: center;
+            align-items: center; z-index: 1000; backdrop-filter: blur(5px);
+        }
+.modal-content {
+    background: white;
+    width: 500px;
+    max-height: 80vh;   /* 🔥 LIMIT HEIGHT */
+    overflow-y: auto;   /* 🔥 SCROLL */
+    padding: 30px;
+    border-radius: 20px;
+    position: relative;
+    text-align: left;
+}
+
+/* scrollbar styling */
+.modal-content::-webkit-scrollbar {
+    width: 6px;
+}
+.modal-content::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 10px;
+}
+        .close-btn { position: absolute; top: 20px; right: 20px; cursor: pointer; font-size: 1.2rem; color: #999; }
+        .submit-btn {
+            width: 100%; padding: 12px; background: var(--primary-green); color: white;
+            border: none; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 20px;
+        }
+
+        /* STATUS COLORS */
+        .pending { background: var(--status-pending); }
+        .accepted { background: var(--status-accepted); }
+        .rejected { background: var(--status-rejected); }
+
+        .section {
+    display: none;
+}
+.confirm-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    backdrop-filter: blur(4px);
+}
+
+.confirm-box {
+    background: white;
+    padding: 25px;
+    width: 350px;
+    border-radius: 15px;
+    text-align: center;
+    animation: fadeIn 0.3s ease;
+}
+
+.confirm-box h3 {
+    margin-bottom: 10px;
+}
+
+.confirm-box p {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.confirm-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.btn-cancel {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: #eee;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.btn-confirm {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: #2d6a4f;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.btn-confirm:hover {
+    background: #1b4332;
+}
+.panel {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.active-panel {
+    display: block;
+}
+
+.panel-header {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    color: var(--text-dark);
+}
+
+.panel-header i {
+    margin-right: 10px;
+    color: var(--primary-green);
+}
+
+.panel-body {
+    width: 100%;
+}
+.panel {
+    margin-bottom: 30px;
+    background: transparent;
+}
+.main-content {
+    padding: 30px 40px;
+}
+.no-data-card {
+    grid-column: 1/-1;
+    background: white;
+    border-radius: 15px;
+    padding: 40px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    color: #666;
+}
+
+.no-data-card i {
+    font-size: 2.5rem;
+    color: #ccc;
+    margin-bottom: 15px;
+}
+
+.no-data-card h4 {
+    margin-bottom: 5px;
+    color: var(--text-dark);
+}
+
+.no-data-card p {
+    font-size: 0.85rem;
+}
+.scrap-img {
+    transition: background-image 0.5s ease-in-out;
+}
+.img-view-icon {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 35px;
+    height: 35px;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.img-view-icon:hover {
+    background: var(--primary-green);
+    transform: scale(1.1);
+}
+.img-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0,0,0,0.6);
+    border: none;
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.img-nav:hover {
+    background: var(--primary-green);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.img-nav.left { left: 10px; }
+.img-nav.right { right: 10px; }
+.btn-action.active {
+    background: #e74c3c;
+    color: white;
+}
+.header-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-left h2 {
+    font-size: 1.6rem;
+    color: var(--primary-green);
+}
+
+.profile-box {
+    display: flex;
+    align-items: center;
+    background: #f9f9f9;
+    padding: 10px 15px;
+    border-radius: 12px;
+}
+
+.profile-box i {
+    font-size: 1.5rem;
+    color: var(--primary-green);
+    margin-right: 10px;
+}
+
+.profile-name {
+    font-weight: 600;
+}
+
+.profile-role {
+    font-size: 0.75rem;
+    color: #888;
+}
+.flash-message {
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    border-left: 5px solid;
+    animation: slideDown 0.4s ease;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+/* COLORS */
+.flash-message.error {
+    background: #ffe3e3;
+    border-color: #ff7675;
+}
+
+.flash-message.success {
+    background: #e3ffed;
+    border-color: #2ecc71;
+}
+
+/* HIDE ANIMATION */
+.flash-hide {
+    opacity: 0;
+    transform: translateY(-10px);
+}
+
+/* ENTRY */
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.logout-btn {
+    margin-top: 318px;
+    background: #bc584d !important;
+    color: white !important;
+}
+
+.logout-btn:hover {
+    background: #b74f44 !important;
+}
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand"><i class="fa-solid fa-truck-fast"></i> ScrapTrade</div>
+        <a href="#" onclick="showSection('market', this)" class="nav-link active">
+    <i class="fa-solid fa-shop"></i> Marketplace
+</a>
+
+<a href="#" onclick="showSection('offers', this)" class="nav-link">
+    <i class="fa-solid fa-gavel"></i> My Bids
+</a>
+
+<a href="#" onclick="showSection('materials', this)" class="nav-link">
+    <i class="fa-solid fa-boxes-packing"></i> Sourcing
+</a>
+
+<a href="#" onclick="showSection('users', this)" class="nav-link">
+    <i class="fa-solid fa-users"></i> Sellers
+</a>
+        <a href="#" onclick="confirmLogout()" class="nav-link logout-btn">
+    <i class="fa-solid fa-right-from-bracket"></i> Logout
+</a>
+    </div>
+
+    <div class="main-content">
+      
+
+<div class="header-panel">
+    <div class="header-left">
+        <h2>Dealer Terminal</h2>
+        <p>Welcome back, {{ name }}</p>
+    </div>
+
+    <div class="header-right">
+        <div class="profile-box">
+            <i class="fa-solid fa-user-tie"></i>
+            <div>
+                <div class="profile-name">{{ name }}</div>
+                <div class="profile-role">Dealer</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-globe"></i></div>
+                <div><small>Market Leads</small><h3>{{ requests|length }}</h3></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-handshake"></i></div>
+                <div><small>Active Bids</small><h3 id="stat-bids">0</h3></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-trophy"></i></div>
+                <div><small>Won Deals</small><h3 id="stat-won">0</h3></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-wallet"></i></div>
+                <div><small>Invested</small><h3>₹ {{ invested }}</h3></div>
+            </div>
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+<!-- ================= MARKET PANEL ================= -->
+<div id="market" class="panel active-panel">
+
+    <div class="panel-header">
+        <i class="fa-solid fa-cart-shopping"></i> Available Local Scrap
+    </div>
+{% if requests|length == 0 %}
+<div class="no-data-card">
+    <i class="fa-solid fa-store-slash"></i>
+    <h4>No Scrap Available</h4>
+    <p>No listings found in the marketplace</p>
+</div>
+{% endif %}
+    <div class="panel-body listings-grid">
+        {% for r in requests %}
+        <div class="scrap-card">
+
+            <div class="scrap-img"
+                data-images='{{ r["items"] | map(attribute="image") | list | tojson }}'
+                style="background-image: url('{{ 
+                    url_for('static', filename='uploads/' + r['items'][0]['image']) 
+                    if r['items'] and r['items'][0]['image'] 
+                    else 'https://via.placeholder.com/400'
+                }}');">
+
+                <div class="overlay"></div>
+                <div class="img-view-icon" onclick="viewImages(this)">
+                    <i class="fa-solid fa-image"></i>
+                </div>
+                <span class="pincode-badge">
+                    <i class="fa-solid fa-location-dot"></i> {{ r['pincode'] }}
+                </span>
+            </div>
+
+            <div class="scrap-info">
+
+                <h4 style="text-transform:capitalize;">
+                    {% if r['items'] %}
+                        {{ r['items'][0]['material'] }}
+                        {% if r['items']|length > 1 %}
+                            + {{ r['items']|length - 1 }} more
+                        {% endif %}
+                    {% else %}
+                        Scrap
+                    {% endif %}
+                </h4>
+                
+                <p style="font-size: 0.85rem; color: #666; margin-top:5px;">
+                    <i class="fa-solid fa-weight-scale"></i> {{ r['quantity'] }}
+                </p>
+
+                <p style="font-size: 0.85rem; color: #666;">
+                    <i class="fa-solid fa-map-pin"></i> {{ r['address'] }}
+                </p>
+
+                {% if r['already_bid'] %}
+<button class="btn-action" disabled style="background:#ccc;">
+    <i class="fa-solid fa-check"></i> Already Bid
+</button>
+{% else %}
+<button class="btn-action" onclick="openOffer({{ r['id'] }})">
+    Place Bid
+</button>
+{% endif %}
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+
+<!-- ================= OFFERS PANEL ================= -->
+<div id="offers" class="panel">
+
+    <div class="panel-header">
+        <i class="fa-solid fa-clock-rotate-left"></i> My Bidding History
+    </div>
+
+    <div class="panel-body listings-grid" id="offers"></div>
+
+</div>
+
+
+<!-- ================= MATERIAL PANEL ================= -->
+<div id="materials" class="panel">
+
+    <div class="panel-header">
+        <i class="fa-solid fa-boxes-packing"></i> Sourcing Board (Requests)
+    </div>
+
+    <div class="panel-body listings-grid" id="materials"></div>
+
+</div>
+
+
+<!-- ================= USERS PANEL ================= -->
+<div id="users" class="panel">
+
+    <div class="panel-header">
+        <i class="fa-solid fa-address-book"></i> Seller Directory
+    </div>
+
+    <div class="filter-panel">
+        <div class="filter-group">
+            <label>City</label>
+            <input type="text" id="city" placeholder="City">
+        </div>
+
+        <div class="filter-group">
+            <label>Pincode</label>
+            <input type="text" id="pincode" placeholder="Pincode">
+        </div>
+
+          <button class="submit-btn" onclick="applyUserFilter()" style="width:auto; padding:10px 25px;" >
+            Search Sellers
+        </button>
+    </div>
+
+    <div class="panel-body listings-grid" id="usersList" style="margin-top:20px;"></div>
+
+</div>
+    </div>
+
+<div id="offerPopup" class="modal-overlay">
+    <div class="modal-content">
+
+        <i class="fa-solid fa-xmark close-btn" onclick="closePopup('offerPopup')"></i>
+
+        <i class="fa-solid fa-money-bill-trend-up"
+           style="font-size: 2.5rem; color: var(--primary-green); margin-bottom: 15px;"></i>
+
+        <h3>Submit Bid</h3>
+        <p style="font-size: 0.85rem; color: #666; margin-bottom: 20px;">
+            Enter price for each material
+        </p>
+
+        <form id="offerForm" method="POST">
+
+            <!-- ✅ DYNAMIC ITEMS -->
+            <div id="offerItems"></div>
+
+            <!-- ✅ TOTAL PRICE (AUTO CALCULATED) -->
+            <div style="margin-top:15px;">
+                <label style="font-size:0.8rem; font-weight:600;">Total Offer (₹)</label>
+                <input type="hidden" name="total_price" id="finalPrice">
+                <input type="text" id="totalPrice" readonly
+                    style="width:100%; padding:12px; border-radius:8px; border:2px solid #eee;">
+            </div>
+
+            <button type="submit" class="submit-btn">Confirm Bid</button>
+        </form>
+
+    </div>
+</div>
+    </div>
+<div id="confirmModal" class="confirm-overlay">
+    <div class="confirm-box">
+        <h3 id="confirmTitle">Confirm Action</h3>
+        <p id="confirmMessage">Are you sure?</p>
+
+        <div class="confirm-actions">
+            <button onclick="closeConfirm()" class="btn-cancel">Cancel</button>
+            <button id="confirmOk" class="btn-confirm">Yes</button>
+        </div>
+    </div>
+</div>
+    <script>
+function openOffer(reqId) {
+    fetch('/request_items/' + reqId)
+        .then(res => res.json())
+        .then(data => {
+
+            let html = "";
+
+            data.items.forEach(item => {
+                html += `
+                    <div style="margin-bottom:10px;">
+                        <label style="font-size:0.8rem; font-weight:600;">
+                            ${item.material} (${item.quantity})
+                        </label>
+
+                        <input type="number"
+                               name="prices[]"
+                               placeholder="Enter price"
+                               oninput="calculateTotal()"
+                               required
+                               style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc;">
+
+                        <input type="hidden" name="materials[]" value="${item.material}">
+                    </div>
+                `;
+            });
+
+            document.getElementById("offerItems").innerHTML = html;
+
+            document.getElementById("offerForm").action = "/offer/" + reqId;
+            document.getElementById("offerPopup").style.display = "flex";
+        });
+}
+function calculateTotal() {
+    let total = 0;
+
+    document.querySelectorAll("input[name='prices[]']").forEach(inp => {
+        total += Number(inp.value) || 0;
+    });
+
+    document.getElementById("totalPrice").value = total;
+}
+        function closePopup(id) { document.getElementById(id).style.display = "none"; }
+
+        function loadMyOffers() {
+            fetch('/my_offers')
+                .then(res => res.json())
+                .then(data => {
+                    let html = "";
+                    let wonCount = 0;
+                    data.offers.forEach(o => {
+                        if(o.status === 'accepted') wonCount++;
+                        html += `
+                        <div class="scrap-card" style="border-top: 4px solid ${o.status === 'accepted' ? '#2ecc71' : '#eee'}">
+                            <div class="scrap-info">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                    <span class="status-pill ${o.status}">${o.status}</span>
+                                </div>
+                                
+                                <h3 style="color:var(--primary-green);">₹${o.offered_price}</h3>
+                   <p style="font-size:0.8rem; color:#555;">
+🧾 ${o.items.map(i => i.material + "  ₹" + i.price).join(" ,  ")}
+</p>
+                                <p style="font-size:0.8rem; color:#666;">
+                                    📍 ${o.address}
+                                </p>
+                                ${o.status === 'accepted' ?
+                                    `<a href="/collect/${o.request_id}" class="btn-action btn-success">
+                                        <i class="fa-solid fa-truck-pickup"></i> Complete Collection
+                                    </a>` :
+                                    `<p style="font-size:0.8rem; color:#888; text-align:center; margin-top:15px; background:#f9f9f9; padding:8px; border-radius:5px;">Awaiting Decision</p>`
+                                }
+                                ${o.status === "pending" ?
+    `<a href="/delete_offer/${o.id}"
+       class="btn-action btn-danger"
+       style="background:#e74c3c; margin-top:10px;"
+       onclick="return confirm('Delete this offer?')">
+        <i class="fa-solid fa-trash"></i> Delete Offer
+    </a>` : ""
+}
+
+                            </div>
+                        </div>`;
+                    });
+                    if (data.offers.length === 0) {
+    html = `
+    <div class="no-data-card">
+        <i class="fa-solid fa-gavel"></i>
+        <h4>No Bids Yet</h4>
+        <p>You haven’t placed any bids</p>
+    </div>`;
+}
+
+document.getElementById("offers").innerHTML = html;
+                    document.getElementById("stat-bids").innerText = data.offers.length;
+                    document.getElementById("stat-won").innerText = wonCount;
+                });
+        }
+
+        function loadMaterialRequests() {
+            fetch('/material_requests')
+                .then(res => res.json())
+                .then(data => {
+                    let html = "";
+                    data.requests.forEach(r => {
+                        html += `
+                        <div class="scrap-card">
+                            <div class="scrap-info">
+
+                                <h5><i class="fa-solid fa-circle-user"></i> ${r.name}</h5>
+
+                                <p style="color:var(--primary-green); font-weight:600;">
+                                    ${r.material_name}
+                                </p>
+
+                                <p>${r.description}</p>
+
+                                <div style="margin-top:10px;">
+                                    QTY: ${r.quantity}
+                                </div>
+
+                               <button class="btn-action" onclick="toggleHave(this, ${r.id})">
+    <i class="fa-solid fa-check"></i> I Have This
+</button>
+
+                            </div>
+                        </div>
+                        `;
+                    });
+                    if (data.requests.length === 0) {
+    html = `
+    <div class="no-data-card">
+        <i class="fa-solid fa-box-open"></i>
+        <h4>No Requests Found</h4>
+        <p>No sourcing requests available right now</p>
+    </div>`;
+}
+
+document.getElementById("materials").innerHTML = html;
+                });
+        }
+
+  
+
+        // Initial Load
+function deleteBid(id){
+    if(confirm("Delete this bid?")){
+        window.location.href = "/delete_offer/" + id;
+    }
+}  
+function showSection(id, el) {
+
+    // hide all panels
+    document.querySelectorAll('.panel').forEach(p => {
+        p.classList.remove("active-panel");
+    });
+
+    // show selected
+    document.getElementById(id).classList.add("active-panel");
+
+    // active nav
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove("active");
+    });
+
+    if (el) el.classList.add("active");
+}
+function viewImages(btn){
+
+    let card = btn.closest(".scrap-card");
+    let images = JSON.parse(card.querySelector(".scrap-img").dataset.images || "[]")
+                .filter(img => img && img.trim() !== "");
+
+    if(images.length === 0){
+        alert("No images");
+        return;
+    }
+
+    let current = 0;
+
+    let popup = document.createElement("div");
+    popup.className = "modal-overlay";
+    popup.style.display = "flex";
+
+popup.innerHTML = `
+<div class="modal-content" style="text-align:center; position:relative;">
+    
+    <img src="/static/uploads/${images[0]}" id="popupImg"
+         style="width:100%; border-radius:12px;">
+
+    <button class="img-nav left" onclick="prevImg()">
+        <i class="fa-solid fa-chevron-left"></i>
+    </button>
+
+    <button class="img-nav right" onclick="nextImg()">
+        <i class="fa-solid fa-chevron-right"></i>
+    </button>
+
+</div>
+`;
+    document.body.appendChild(popup);
+
+    window.nextImg = function(){
+        current = (current+1)%images.length;
+        document.getElementById("popupImg").src = "/static/uploads/"+images[current];
+    }
+
+    window.prevImg = function(){
+        current = (current-1+images.length)%images.length;
+        document.getElementById("popupImg").src = "/static/uploads/"+images[current];
+    }
+
+    popup.onclick = (e)=>{
+        if(e.target === popup) popup.remove();
+    }
+}
+function startImageSlider() {
+    document.querySelectorAll('.scrap-img').forEach(card => {
+
+        let images = JSON.parse(card.dataset.images || "[]");
+
+        // ✅ REMOVE EMPTY IMAGES
+        images = images.filter(img => img && img.trim() !== "");
+
+        if(images.length <= 1) return;
+
+        let i = 0;
+
+        setInterval(() => {
+            i = (i + 1) % images.length;
+            card.style.backgroundImage = `url('/static/uploads/${images[i]}')`;
+        }, 3000);
+    });
+}
+function iHave(reqId){
+    fetch('/i_have/' + reqId)
+    .then(() => {
+        alert("Marked as available!");
+    });
+}
+function calculateTotal() {
+    let total = 0;
+
+    document.querySelectorAll("input[name='prices[]']").forEach(inp => {
+        total += Number(inp.value) || 0;
+    });
+
+    document.getElementById("totalPrice").value = total;
+    document.getElementById("finalPrice").value = total;
+}
+function toggleHave(btn, reqId){
+
+    let has = btn.classList.contains("active");
+
+    if(has){
+        fetch('/dont_have/' + reqId)
+        .then(()=>{
+            btn.classList.remove("active");
+            btn.innerHTML = `<i class="fa-solid fa-check"></i> I Have This`;
+        });
+    } else {
+        fetch('/i_have/' + reqId)
+        .then(()=>{
+            btn.classList.add("active");
+            btn.innerHTML = `<i class="fa-solid fa-xmark"></i> I Don't Have`;
+        });
+    }
+}
+setTimeout(() => {
+    document.querySelectorAll('.flash-message').forEach(msg => {
+
+        msg.classList.add('flash-hide');
+
+        setTimeout(() => {
+            msg.remove();
+        }, 500);
+
+    });
+}, 3000); // disappears after 3 seconds
+function loadUsers(city = "", pincode = "") {
+
+    fetch(`/users_list?city=${city}&pincode=${pincode}`)
+        .then(res => res.json())
+        .then(data => {
+
+            let html = "";
+
+            if (data.users.length === 0) {
+                html = `
+                <div class="no-data-card">
+                    <i class="fa-solid fa-user-slash"></i>
+                    <h4>No Sellers Found</h4>
+                    <p>Try adjusting your search filters</p>
+                </div>`;
+            } else {
+                data.users.forEach(u => {
+                    html += `
+                    <div class="scrap-card">
+                        <div class="scrap-info" style="display:flex; align-items:center;">
+                            <div style="width:45px; height:45px; border-radius:12px; background:#e8f5e9; color:var(--primary-green); margin-right:15px; display:flex; align-items:center; justify-content:center; font-size:1.2rem;">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight:600;">${u.name}</div>
+                                <div style="font-size:0.75rem; color:#888;">${u.city} • ${u.pincode}</div>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+            }
+            
+            const container = document.getElementById("usersList");
+            container.innerHTML = html;
+        });
+}
+function applyUserFilter() {
+    let city = document.getElementById("city").value;
+    let pincode = document.getElementById("pincode").value;
+
+    loadUsers(city, pincode);
+}
+function showSellerDetails(userId) {
+
+    fetch(`/user_details/${userId}`)
+        .then(res => res.json())
+        .then(data => {
+
+            let u = data.user;
+
+            alert(
+                `Name: ${u.name}
+Phone: ${u.phone}
+Address: ${u.address}
+${u.city} - ${u.pincode}`
+            );
+
+        });
+}
+function confirmLogout() {
+    showConfirm(
+        "Logout",
+        "Are you sure you want to logout?",
+        () => {
+            window.location.href = "/logout";
+        }
+    );
+}
+function showConfirm(title, message, onConfirm) {
+
+    document.getElementById("confirmTitle").innerText = title;
+    document.getElementById("confirmMessage").innerText = message;
+
+    document.getElementById("confirmModal").style.display = "flex";
+
+    document.getElementById("confirmOk").onclick = function() {
+        onConfirm();
+        closeConfirm();
+    };
+}
+
+function closeConfirm() {
+    document.getElementById("confirmModal").style.display = "none";
+}
+document.getElementById("confirmModal").addEventListener("click", function(e) {
+    if (e.target === this) {
+        closeConfirm();
+    }
+});
+window.onload = function() {
+    showSection('market');
+    loadMyOffers();
+    loadMaterialRequests();
+    startImageSlider();
+    loadUsers();
+};
+
+    </script>
+</body>
+</html>

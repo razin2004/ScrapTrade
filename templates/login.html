@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScrapTrade | Secure Login & Registration</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-green: #2d6a4f;
+            --secondary-green: #52b788;
+            --dark-industrial: #1b4332;
+            --scrap-gray: #f8f9fa;
+            --accent-amber: #ffb703;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #e9ecef;
+            overflow: hidden;
+        }
+
+        /* Main Container: Split Layout */
+        .auth-container {
+            display: flex;
+            width: 950px;
+            height: 650px;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        /* LEFT PANEL: Informational/Branding */
+        .info-panel {
+            flex: 1;
+            background: linear-gradient(rgba(27, 67, 50, 0.8), rgba(27, 67, 50, 0.9)),
+                url('https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .info-panel h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--secondary-green);
+        }
+
+        .info-panel p {
+            line-height: 1.6;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .feature-item i {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            color: var(--accent-amber);
+        }
+
+        /* RIGHT PANEL: Form Handling */
+        .form-panel {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            background: #fff;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-header i {
+            font-size: 3rem;
+            color: var(--primary-green);
+            margin-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .form-group i {
+            position: absolute;
+            left: 12px;
+            top: 14px;
+            color: #888;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--secondary-green);
+        }
+
+        /* Role Selection Styling */
+        .role-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .role-btn.active {
+            background: var(--primary-green);
+            color: white;
+            border-color: var(--primary-green);
+        }
+
+        .role-btn i {
+            display: block;
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        button.submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(45, 106, 79, 0.3);
+        }
+
+        button.submit-btn:hover {
+            background: var(--dark-industrial);
+        }
+
+        .toggle-text {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .toggle-text span {
+            color: var(--primary-green);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .hidden {
+            display: none;
+        }
+.message-box {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: slideDown 0.3s ease;
+    border-left: 5px solid;
+}
+
+/* TYPES */
+.message-error {
+    background: #ffe3e3;
+    border-color: #e74c3c;
+    color: #c0392b;
+}
+
+.message-success {
+    background: #e3ffed;
+    border-color: #2ecc71;
+    color: #1b4332;
+}
+
+.message-warning {
+    background: #fff4e5;
+    border-color: #f39c12;
+    color: #a85d00;
+}
+
+.message-info {
+    background: #e3f2fd;
+    border-color: #3498db;
+    color: #21618c;
+}
+
+.message-box i {
+    font-size: 1.1rem;
+}
+
+/* ANIMATION */
+@keyframes slideDown {
+    from { opacity:0; transform: translateY(-10px); }
+    to { opacity:1; transform: translateY(0); }
+}
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .auth-container {
+                width: 95%;
+                height: auto;
+                flex-direction: column;
+                margin: 20px;
+            }
+
+            .info-panel {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <div class="info-panel">
+            <h1><i class="fa-solid fa-truck-fast"></i> ScrapTrade</h1>
+            <p>Turn your industrial and household waste into a secondary source of income. Join our local network of
+                smart recyclers today.</p>
+
+            <div class="feature-item">
+                <i class="fa-solid fa-truck-pickup"></i>
+                <span><strong>Easy Collection:</strong> Scheduled pickups right at your doorstep.</span>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-scale-balanced"></i>
+                <span><strong>Transparent Bidding:</strong> Get the best market rates for your scrap.</span>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span><strong>Verified Dealers:</strong> Trade with certified and rated scrap dealers.</span>
+            </div>
+        </div>
+
+        <div class="form-panel">
+
+            <div id="loginSection">
+                <div class="form-header">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <h2>Welcome Back</h2>
+                    <p>Login to manage your scrap deals</p>
+                </div>
+
+                <div id="loginMsg"></div>
+
+                <form action="/login" method="POST" onsubmit="return validateLogin()">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="message-box message-{{ category }}">
+                <i class="fa-solid 
+                    {% if category == 'success' %}fa-circle-check
+                    {% elif category == 'error' %}fa-circle-exclamation
+                    {% elif category == 'warning' %}fa-triangle-exclamation
+                    {% else %}fa-circle-info{% endif %}
+                "></i>
+                <span>{{ message }}</span>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+                    <div class="form-group">
+                        <i class="fa-solid fa-phone"></i>
+                        <input type="text" name="phone" id="lPhone" placeholder="Phone Number" required>
+                    </div>
+                    <div class="form-group">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" name="password" id="lPass" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="submit-btn">Sign In</button>
+                </form>
+                <div class="toggle-text">New here? <span onclick="toggleAuth()">Create Account</span></div>
+            </div>
+
+            <div id="registerSection" class="hidden">
+                <div class="form-header">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <h2>Join the Network</h2>
+                    <p>Register as a Seller or a Dealer</p>
+                </div>
+                {% if error %}
+                <script>
+                    document.getElementById("regError").innerText = "{{ error }}";
+                    document.getElementById("loginSection").classList.add("hidden");
+                    document.getElementById("registerSection").classList.remove("hidden");
+                </script>
+                {% endif %}
+                <div id="regMsg"></div>
+
+                <form action="/register" method="POST" onsubmit="return validateReg()">
+
+                    <div class="role-selector">
+                        <div class="role-btn" id="roleUser" onclick="setRole('user')">
+                            <i class="fa-solid fa-box-open"></i> Seller
+                        </div>
+                        <div class="role-btn" id="roleDealer" onclick="setRole('dealer')">
+                            <i class="fa-solid fa-truck-moving"></i> Dealer
+                        </div>
+                        <input type="hidden" name="role" id="selectedRole">
+                    </div>
+
+                    <div class="form-group">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" name="name" placeholder="Full Name" required>
+                    </div>
+                    <div class="form-group">
+                        <i class="fa-solid fa-phone"></i>
+                        <input type="text" name="phone" id="rPhone" placeholder="Mobile Number" required>
+                    </div>
+                    <div class="form-group">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <input type="text" name="address" placeholder="Street Address" required>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <div class="form-group" style="flex: 1;">
+                            <input type="text" name="city" placeholder="City" required style="padding-left: 15px;">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <input type="text" name="state" placeholder="State" required
+                                style="padding-left: 15px;">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <input type="text" name="pincode" id="rPin" placeholder="Pincode" required
+                                style="padding-left: 15px;">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <i class="fa-solid fa-key"></i>
+                        <input type="password" name="password" id="rPass" placeholder="Create Password" required>
+                    </div>
+                    <div class="form-group">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" name="confirm_password" id="rConfirm" placeholder="Confirm Password"
+                            required>
+                    </div>
+                    <button type="submit" class="submit-btn">Complete Registration</button>
+                </form>
+                <div class="toggle-text">Already a member? <span onclick="toggleAuth()">Login Now</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleAuth() {
+            document.getElementById('loginSection').classList.toggle('hidden');
+            document.getElementById('registerSection').classList.toggle('hidden');
+        }
+
+        function setRole(role) {
+            document.getElementById('selectedRole').value = role;
+            document.getElementById('roleUser').classList.remove('active');
+            document.getElementById('roleDealer').classList.remove('active');
+
+            if (role === 'user') document.getElementById('roleUser').classList.add('active');
+            else document.getElementById('roleDealer').classList.add('active');
+        }
+
+function validateLogin() {
+    const phone = document.getElementById('lPhone').value.trim();
+
+    if (!/^\d{10}$/.test(phone)) {
+        showMessage("loginMsg", "Phone must be exactly 10 digits (numbers only)", "error");
+        return false;
+    }
+
+    return true;
+}
+function validateReg() {
+
+    const role = document.getElementById('selectedRole').value;
+    const pin = document.getElementById('rPin').value.trim();
+    const phone = document.getElementById('rPhone').value.trim();
+
+    if (!role) {
+        showMessage("regMsg", "Please select Seller or Dealer", "warning");
+        return false;
+    }
+
+    // 🔥 PHONE VALIDATION (NEW)
+    if (!/^\d{10}$/.test(phone)) {
+        showMessage("regMsg", "Phone must be exactly 10 digits (numbers only)", "error");
+        return false;
+    }
+
+    if (!/^\d{6}$/.test(pin)) {
+        showMessage("regMsg", "Enter valid 6-digit pincode", "error");
+        return false;
+    }
+
+    if (document.getElementById('rPass').value.length < 6) {
+        showMessage("regMsg", "Password must be at least 6 characters", "error");
+        return false;
+    }
+
+    if (document.getElementById('rPass').value !== document.getElementById('rConfirm').value) {
+        showMessage("regMsg", "Passwords do not match", "error");
+        return false;
+    }
+
+    return true;
+}
+// 🔥 Allow only numbers while typing
+document.getElementById("lPhone").addEventListener("input", function() {
+    this.value = this.value.replace(/\D/g, '').slice(0,10);
+});
+
+document.getElementById("rPhone").addEventListener("input", function() {
+    this.value = this.value.replace(/\D/g, '').slice(0,10);
+});
+        function showMessage(containerId, message, type="error") {
+
+    const icons = {
+        error: "fa-circle-exclamation",
+        success: "fa-circle-check",
+        warning: "fa-triangle-exclamation",
+        info: "fa-circle-info"
+    };
+
+    const box = document.createElement("div");
+    box.className = `message-box message-${type}`;
+
+    box.innerHTML = `
+        <i class="fa-solid ${icons[type]}"></i>
+        <span>${message}</span>
+    `;
+
+    const container = document.getElementById(containerId);
+    container.innerHTML = "";
+    container.appendChild(box);
+
+    // auto remove after 3 sec
+    setTimeout(() => {
+        box.style.opacity = "0";
+        setTimeout(() => box.remove(), 300);
+    }, 3000);
+}
+setTimeout(() => {
+    document.querySelectorAll('.message-box').forEach(el => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+    });
+}, 3000);
+    </script>
+
+</body>
+
+</html>
